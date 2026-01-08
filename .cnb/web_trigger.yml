@@ -1,0 +1,14 @@
+version: "1.0"
+variables:
+  # 配置服务启动端口（可在CNB界面选择）
+  - name: SERVER_PORT
+    label: 服务启动端口
+    type: input
+    required: true
+    default: "8080"  # 默认用8080
+    regex: "^\\d{4,5}$"  # 校验端口格式（4-5位数字）
+
+# 动态覆盖启动命令（用变量指定端口）
+trigger:
+  commands:
+    - run_command: java -jar /app/target/cnb-test-demo-1.0.0.jar --server.port=${SERVER_PORT}

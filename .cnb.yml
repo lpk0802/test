@@ -1,0 +1,27 @@
+version: "1.0"
+name: cnb-test-demo  # 你的服务名称（自定义）
+description: 简单Spring Boot测试服务
+
+# 构建环境（匹配pom.xml的JDK17）
+build:
+  base: openjdk:17-jdk-slim  # CNB构建时用的基础镜像（包含JDK17）
+  workdir: /app  # 构建工作目录
+  steps:
+    # 步骤1：把代码拷贝到构建容器
+    - name: 拷贝项目代码
+      command: cp -r . /app
+    # 步骤2：安装Maven（基础镜像可能没有Maven，需手动安装）
+    - name: 安装Maven
+      command: apt update && apt install -y maven
+    # 步骤3：Maven打包（生成可运行Jar）
+    - name: 打包Spring Boot项目
+      command: mvn clean package -DskipTests  # 跳过测试加快打包
+
+# 运行配置（部署后的启动逻辑）
+run:
+  image: openjdk:17-jre-slim  # 运行时用轻量JRE镜像（比JDK小）
+  workdir: /app
+  # 启动命令（Jar包名要和pom.xml的artifactId+version一致）
+  command: java -jar /app/target/cnb-test-demo-1.0.0.jar
+  ports:
+    - "8080:8080"  # 端口映射（CNB服务器端口:容器内端口）
